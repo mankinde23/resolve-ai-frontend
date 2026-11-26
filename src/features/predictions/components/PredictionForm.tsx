@@ -1,6 +1,6 @@
 import {useForm} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
-
+import {Link} from 'react-router-dom';
 import {Button} from '@/components/ui/button';
 import {
   Card,
@@ -162,16 +162,72 @@ export function PredictionForm() {
                 </p>
               )}
 
-              <p className="text-xs text-muted-foreground">
+              {/* <p className="text-xs text-muted-foreground">
                 Model: {ticket.modelVersion}
+              </p> */}
+
+              <p className="text-xs text-muted-foreground">
+                Classifier model: {ticket.modelVersion}
               </p>
+
+              <div className="space-y-3 border-t pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-semibold">AI resolution</h3>
+
+                  <span className="rounded-md border px-2 py-1 text-xs capitalize">
+                    {ticket.resolutionStatus ?? 'not available'}
+                  </span>
+                </div>
+
+                {ticket.aiResolution ? (
+                  <>
+                    <p className="text-sm leading-6">
+                      {ticket.aiResolution.recommendation.summary}
+                    </p>
+
+                    <div>
+                      <p className="text-sm font-medium">
+                        Probable causes
+                      </p>
+                      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                        {ticket.aiResolution.recommendation.probable_causes.map(
+                          (cause, index) => (
+                            <li key={`${index}-${cause}`}>{cause}</li>
+                          )
+                        )}
+                      </ul>
+                    </div>
+
+                    <p className="text-xs text-muted-foreground">
+                      {ticket.aiResolution.evidence.length} knowledge
+                      sources retrieved.{' '}
+                      {ticket.aiResolution.grounded
+                        ? 'Evidence grounded.'
+                        : 'Grounding not confirmed.'}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    The ticket was saved successfully, but an AI resolution
+                    was not available. You can still view the
+                    classification and triage.
+                  </p>
+                )}
+
+                <Link
+                  to={`/tickets/${ticket.id}`}
+                  className="inline-block text-sm font-medium underline underline-offset-4"
+                >
+                  View complete ticket and AI resolution
+                </Link>
+              </div>
             </section>
           )}
 
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={ticketMutation.isPending}>
               {ticketMutation.isPending
-                ? 'Classifying and saving...'
+                ? 'Classifying and generating AI resolution...'
                 : 'Classify and save'}
             </Button>
 

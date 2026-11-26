@@ -111,6 +111,36 @@ export function TicketHistory() {
                 )}
               </div>
 
+              {(() => {
+                const latestExecution = [
+                  ...(ticket.aiExecutions ?? []),
+                ].sort(
+                  (a, b) =>
+                    new Date(b.createdAt).getTime() -
+                    new Date(a.createdAt).getTime()
+                )[0];
+
+                return (
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="text-muted-foreground">
+                      AI resolution:
+                    </span>
+
+                    <span
+                      className={`rounded-md border px-2 py-1 capitalize ${
+                        latestExecution?.status === 'completed'
+                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700'
+                          : latestExecution?.status === 'running'
+                            ? 'border-amber-500/40 bg-amber-500/10 text-amber-700'
+                            : 'border-destructive/40 bg-destructive/10 text-destructive'
+                      }`}
+                    >
+                      {latestExecution?.status ?? 'not started'}
+                    </span>
+                  </div>
+                );
+              })()}
+
               <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
                 <p className="text-xs text-muted-foreground">
                   Model confidence:{' '}
